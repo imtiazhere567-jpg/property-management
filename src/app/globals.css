@@ -62,3 +62,45 @@
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Phones (same pattern as our other systems) ---------- */
+@media (max-width: 639px) {
+  /* 16px text in fields stops iPhone from zooming the page when a field is tapped. */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+
+  /* Summary boxes: two per row, compact. */
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpis > * { padding: 13px 14px; min-width: 0; }
+  .kpis .font-display { font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
+  .kpis p { font-size: 12px; }
+  .kpis p.font-display { font-size: 21px; }
+  .kpis .size-10 { width: 30px; height: 30px; border-radius: 9px; }
+  .kpis .size-10 svg { width: 15px; height: 15px; }
+  .kpis .mt-4 { margin-top: 10px; }
+
+  /* Tables become one card per row. Each cell shows its column name (data-label) above the value. */
+  .m-cards-wrap { overflow: visible !important; }
+  .m-cards-card { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+  table.m-cards, table.m-cards tbody, table.m-cards tr, table.m-cards td { display: block; width: auto; }
+  table.m-cards thead { display: none; }
+  table.m-cards tbody { display: flex; flex-direction: column; gap: 10px; }
+  table.m-cards tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 13px 14px; border: 1px solid var(--color-sand-200) !important; border-radius: 16px; background: #fff; box-shadow: var(--shadow-card); }
+  table.m-cards td { padding: 0 !important; border: 0; min-width: 0; white-space: normal !important; text-align: left !important; overflow-wrap: anywhere; }
+  table.m-cards td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-espresso-500); }
+  /* The first cell (who or what) is the card's title; action buttons take the whole width. */
+  table.m-cards td:first-child, table.m-cards td.m-full { grid-column: 1 / -1; }
+  table.m-cards td:first-child::before, table.m-cards td.m-full::before { display: none; }
+  table.m-cards td.m-full > div { justify-content: flex-start !important; flex-wrap: wrap; }
+  table.m-cards td:empty, table.m-cards td.m-hide { display: none; }
+  /* Inside a card: rows are divided by lines instead of each being its own box. */
+  table.m-cards.m-flat tbody { gap: 0; }
+  table.m-cards.m-flat tr { border: 0 !important; border-top: 1px solid var(--color-sand-200) !important; border-radius: 0; box-shadow: none; background: transparent; padding: 12px 0; }
+  table.m-cards.m-flat tbody tr:first-child { border-top: 0 !important; padding-top: 4px; }
+  table.m-cards.m-cols-3 tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  table.m-cards tfoot { display: block; }
+  table.m-cards tfoot tr { background: var(--color-sand-100); margin-top: 10px; }
+
+  /* Rows of filter chips scroll sideways instead of wrapping onto several lines. */
+  .m-scroll-row { flex-wrap: nowrap !important; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  .m-scroll-row > * { flex-shrink: 0; }
+}

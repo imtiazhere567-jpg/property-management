@@ -94,15 +94,15 @@ export function UnitStatusBadge({ status }: { status: string }) {
 /* ---------- Layout bits ---------- */
 export function Card({ className, children, ...rest }: ComponentProps<"section">) {
   return (
-    <section {...rest} className={cx("rounded-[var(--radius-card)] border border-sand-200 bg-white p-[22px] shadow-[var(--shadow-card)]", className)}>
+    <section {...rest} className={cx("min-w-0 rounded-[var(--radius-card)] border border-sand-200 bg-white p-4 shadow-[var(--shadow-card)] sm:p-[22px]", className)}>
       {children}
     </section>
   );
 }
 export function CardHeader({ title, sub, action, id }: { title: ReactNode; sub?: ReactNode; action?: ReactNode; id?: string }) {
   return (
-    <div className="mb-4 flex items-start justify-between gap-3">
-      <div>
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0 flex-1 basis-[200px]">
         <h2 id={id} className="font-display text-[17px] font-extrabold">{title}</h2>
         {sub && <p className="mt-0.5 text-[13px] text-espresso-500">{sub}</p>}
       </div>
@@ -113,7 +113,7 @@ export function CardHeader({ title, sub, action, id }: { title: ReactNode; sub?:
 export function PageHeader({ title, sub, actions, eyebrow }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <div>
+      <div className="min-w-0">
         {eyebrow && <div className="mb-1 text-xs font-bold uppercase tracking-[0.1em] text-terracotta-500">{eyebrow}</div>}
         <h1 className="font-display text-[30px] font-extrabold leading-tight">{title}</h1>
         {sub && <p className="mt-1 text-espresso-500">{sub}</p>}

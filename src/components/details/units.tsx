@@ -120,17 +120,17 @@ export async function UnitDetail({ id, modal = false }: { id: string; modal?: bo
         <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
           <Card aria-labelledby="charges-h">
             <CardHeader id="charges-h" title="Charges" sub="Rent, late fees and deposit for this agreement" />
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="m-cards-wrap overflow-x-auto">
+              <table className="m-cards m-flat w-full text-sm">
                 <thead><tr className="text-left text-xs tracking-wide text-espresso-500 uppercase"><th className="px-3 py-2 font-semibold">Charge</th><th className="px-3 py-2 font-semibold">Due</th><th className="px-3 py-2 text-right font-semibold">Amount</th><th className="px-3 py-2 text-right font-semibold">Paid</th><th className="px-3 py-2 font-semibold">Status</th></tr></thead>
                 <tbody>
                   {list.map((c) => (
                     <tr key={c.id} className="border-t border-sand-200">
                       <td className="px-3 py-2.5 font-semibold">{c.description.split(" · ")[0]}{c.invoiceNo && <span className="block text-xs font-normal text-espresso-500">{c.invoiceNo}</span>}</td>
-                      <td className="px-3 py-2.5 whitespace-nowrap">{formatDate(c.dueDate)}{c.balance > 0 && <span className="block text-xs text-espresso-500">{relativeDue(c.dueDate, p.today)}</span>}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{money(c.amountCents)}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{money(c.paidCents)}</td>
-                      <td className="px-3 py-2.5"><RentBadge status={c.status} /></td>
+                      <td data-label="Due" className="px-3 py-2.5 whitespace-nowrap">{formatDate(c.dueDate)}{c.balance > 0 && <span className="block text-xs text-espresso-500">{relativeDue(c.dueDate, p.today)}</span>}</td>
+                      <td data-label="Amount" className="px-3 py-2.5 text-right tabular-nums">{money(c.amountCents)}</td>
+                      <td data-label="Paid" className="px-3 py-2.5 text-right tabular-nums">{money(c.paidCents)}</td>
+                      <td data-label="Status" className="px-3 py-2.5"><RentBadge status={c.status} /></td>
                     </tr>
                   ))}
                 </tbody>

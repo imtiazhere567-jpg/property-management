@@ -17,7 +17,7 @@ export function PageSkeleton({ cards = 4, rows = 6 }: { cards?: number; rows?: n
       </div>
       <Bone className="h-11 w-full max-w-[720px]" />
       {cards > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="kpis grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: cards }, (_, i) => <Bone key={i} className="h-28" />)}
         </div>
       )}

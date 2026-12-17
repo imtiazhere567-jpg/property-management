@@ -46,7 +46,7 @@ export default async function ComparisonsPage({ searchParams }: PageProps<"/dash
     <>
       <PageHeader title="Move-out comparisons" sub="Move-in photos vs move-out photos, compared by AI, approved by the tenant and settled from the deposit or paid separately." />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="kpis grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="In progress" value={String(open)} sub="photos or your review" />
         <Stat label="Waiting for tenant" value={String(waiting)} sub="sent to their phone" />
         <Stat label="Damage charged" value={money(charged)} sub="approved by tenants" />

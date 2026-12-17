@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MobileChoice } from "@/components/mobile-choice";
 import { BellRing, Plug, SlidersHorizontal } from "lucide-react";
 import { getDb } from "@/db";
 import { PageHeader, cx } from "@/components/ui";
@@ -24,7 +25,12 @@ export default async function SettingsPage({ searchParams }: PageProps<"/dashboa
     <>
       <PageHeader title="Settings" sub="Control the automatic reminders, connect your apps and set your business details." />
       <div className="grid gap-5 lg:grid-cols-[240px_1fr]">
-        <nav aria-label="Settings sections" className="flex gap-2 overflow-x-auto lg:sticky lg:top-6 lg:flex-col lg:self-start">
+        <MobileChoice
+          label="Settings section"
+          current={`/dashboard/settings?tab=${tab}`}
+          choices={SECTIONS.map((s) => ({ href: `/dashboard/settings?tab=${s.id}`, label: s.label, description: s.sub, icon: <s.icon size={16} aria-hidden="true" /> }))}
+        />
+        <nav aria-label="Settings sections" className="hidden gap-2 overflow-x-auto sm:flex lg:sticky lg:top-6 lg:flex-col lg:self-start">
           {SECTIONS.map((s) => (
             <Link
               key={s.id}

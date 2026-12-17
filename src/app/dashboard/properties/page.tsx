@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MobileChoice } from "@/components/mobile-choice";
 import { Building2, FileSignature, Home, Plus, Store } from "lucide-react";
 import { ListToolbar } from "@/components/list-toolbar";
 import { Pagination, matches, paginate, param } from "@/components/pagination";
@@ -43,7 +44,15 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/dashb
         sub={`${plural(p.props.length, "property", "properties")} · ${plural(p.unitViews.length, "rentable unit")}`}
         actions={<ButtonLink href="/dashboard/properties/new" variant="primary"><Plus size={16} aria-hidden="true" /> Add property</ButtonLink>}
       />
-      <div className="flex flex-wrap gap-2">
+      <MobileChoice
+        label="Show"
+        current={onlyVacant ? "/dashboard/properties?status=vacant" : `/dashboard/properties${kind === "all" ? "" : `?kind=${kind}`}`}
+        choices={[
+          ...KINDS.map((k) => ({ href: `/dashboard/properties${k.id === "all" ? "" : `?kind=${k.id}`}`, label: k.id === "all" ? "All properties" : k.label, count: k.id === "all" ? p.props.length : p.props.filter((x) => x.kind === k.id).length, group: "Properties" })),
+          { href: "/dashboard/properties?status=vacant", label: "Vacant units", count: p.unitViews.filter((u) => u.status === "vacant").length, group: "Ready to rent" },
+        ]}
+      />
+      <div className="hidden flex-wrap gap-2 sm:flex">
         {KINDS.map((k) => chip(`/dashboard/properties${k.id === "all" ? "" : `?kind=${k.id}`}${onlyVacant ? `${k.id === "all" ? "?" : "&"}status=vacant` : ""}`, kind === k.id, k.label, k.id === "all" ? p.props.length : p.props.filter((x) => x.kind === k.id).length))}
         <span className="mx-1 w-px bg-sand-200" aria-hidden="true" />
         {chip(`/dashboard/properties${kind !== "all" ? `?kind=${kind}&` : "?"}status=vacant`, onlyVacant, "Vacant units", p.unitViews.filter((u) => u.status === "vacant").length)}
@@ -63,11 +72,11 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/dashb
           {vacantPage.total === 0 ? (
             <Empty title="No vacant units">Every unit is rented or has an agreement out.</Empty>
           ) : (
-            <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {vacantPage.rows.map((u) => {
                 const Icon = ICON[u.property.kind];
                 return (
-                  <li key={u.id} className="flex items-center gap-3 rounded-2xl border border-sand-200 p-3.5">
+                  <li key={u.id} className="flex min-w-0 items-center gap-3 rounded-2xl border border-sand-200 p-3.5">
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-terracotta-100 text-terracotta-700"><Icon size={20} aria-hidden="true" /></span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold">{u.place}</p>
@@ -82,7 +91,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/dashb
           <div className="mt-4"><Pagination basePath="/dashboard/properties" sp={sp} {...vacantPage} label="vacant units" /></div>
         </Card>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {propPage.rows.map((prop) => {
             const us = p.unitViews.filter((u) => u.propertyId === prop.id);
             const rented = us.filter((u) => u.status === "rented" || u.status === "notice").length;
@@ -92,7 +101,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/dashb
             const Icon = ICON[prop.kind];
             const single = us.length === 1 ? us[0] : null;
             return (
-              <li key={prop.id}>
+              <li key={prop.id} className="min-w-0">
                 <Link href={single ? `/dashboard/units/${single.id}` : `/dashboard/properties/${prop.id}`} className="flex h-full flex-col gap-4 rounded-[var(--radius-card)] border border-sand-200 bg-white p-5 shadow-[var(--shadow-card)] transition-colors hover:border-sand-300">
                   <div className="flex items-start gap-3">
                     <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-terracotta-100 text-terracotta-700"><Icon size={22} aria-hidden="true" /></span>

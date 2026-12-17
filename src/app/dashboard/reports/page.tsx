@@ -100,8 +100,8 @@ export default async function ReportsPage({ searchParams }: PageProps<"/dashboar
             </div>
           ))}
         </div>
-        <div className="mt-8 overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="m-cards-wrap mt-8 overflow-x-auto">
+          <table className="m-cards m-flat m-cols-3 w-full text-sm">
             <thead>
               <tr className="text-left text-xs tracking-wide text-espresso-500 uppercase">
                 <th className="px-3 py-2.5 font-semibold">Month</th>
@@ -114,16 +114,16 @@ export default async function ReportsPage({ searchParams }: PageProps<"/dashboar
               {months.map((m) => (
                 <tr key={m.month} className={cx("border-t border-sand-200", !m.income && "text-espresso-500", m.month === month && "bg-terracotta-50")}>
                   <td className="px-3 py-2.5 font-semibold"><Link href={`/dashboard/reports?year=${year}&month=${m.month}`} className="hover:underline">{formatMonth(m.month)}</Link>{m.month === r.today.slice(0, 7) && <Badge tone="blue" dot={false} className="ml-2">to date</Badge>}</td>
-                  <td className="px-3 py-2.5 text-right">{money(m.rent)}</td>
-                  <td className="px-3 py-2.5 text-right">{money(m.lateFees)}</td>
-                  <td className="px-3 py-2.5 text-right font-bold">{money(m.income)}</td>
+                  <td data-label="Rent" className="px-3 py-2.5 text-right">{money(m.rent)}</td>
+                  <td data-label="Late fees" className="px-3 py-2.5 text-right">{money(m.lateFees)}</td>
+                  <td data-label="Total" className="px-3 py-2.5 text-right font-bold">{money(m.income)}</td>
                 </tr>
               ))}
               <tr className="border-t-2 border-espresso-900 font-bold">
                 <td className="px-3 py-2.5">Total {year}</td>
-                <td className="px-3 py-2.5 text-right">{money(t.rent)}</td>
-                <td className="px-3 py-2.5 text-right">{money(t.lateFees)}</td>
-                <td className="px-3 py-2.5 text-right">{money(t.income)}</td>
+                <td data-label="Rent" className="px-3 py-2.5 text-right">{money(t.rent)}</td>
+                <td data-label="Late fees" className="px-3 py-2.5 text-right">{money(t.lateFees)}</td>
+                <td data-label="Total" className="px-3 py-2.5 text-right">{money(t.income)}</td>
               </tr>
             </tbody>
           </table>
@@ -131,12 +131,12 @@ export default async function ReportsPage({ searchParams }: PageProps<"/dashboar
       </Card>
 
       <Card className="p-0 sm:p-0" aria-labelledby="prop-h">
-        <div className="px-[22px] pt-[22px]">
+        <div className="px-4 pt-4 sm:px-[22px] sm:pt-[22px]">
           <CardHeader id="prop-h" title="By property" sub={month ? `Each property's income in ${formatMonth(month)}` : "Each property's share of the year, for Schedule E"} />
 
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="m-cards-wrap overflow-x-auto px-4 sm:px-0">
+          <table className="m-cards m-flat m-cols-3 w-full text-sm">
             <thead>
               <tr className="text-left text-xs tracking-wide text-espresso-500 uppercase">
                 <th className="px-5 py-2.5 font-semibold">Property</th>
@@ -150,10 +150,10 @@ export default async function ReportsPage({ searchParams }: PageProps<"/dashboar
               {propPage.rows.map((p) => (
                 <tr key={p.property.id} className="border-t border-sand-200">
                   <td className="px-5 py-2.5"><span className="font-semibold">{p.property.name}</span><span className="block text-xs text-espresso-500 capitalize">{p.property.kind} · {p.property.city}, {p.property.state}</span></td>
-                  <td className="px-3 py-2.5 text-right">{money(p.rent)}</td>
-                  <td className="px-3 py-2.5 text-right">{money(p.lateFees)}</td>
-                  <td className="px-3 py-2.5 text-right font-bold">{money(p.income)}</td>
-                  <td className="px-5 py-2.5">
+                  <td data-label="Rent" className="px-3 py-2.5 text-right">{money(p.rent)}</td>
+                  <td data-label="Late fees" className="px-3 py-2.5 text-right">{money(p.lateFees)}</td>
+                  <td data-label="Total" className="px-3 py-2.5 text-right font-bold">{money(p.income)}</td>
+                  <td className="m-full px-5 py-2.5">
                     <span className="flex items-center gap-2">
                       <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-sand-100"><span className="block h-full rounded-full bg-terracotta-500" style={{ width: `${t.income ? (p.income / t.income) * 100 : 0}%` }} /></span>
                       <span className="w-12 text-right text-xs text-espresso-500">{t.income ? Math.round((p.income / t.income) * 100) : 0}%</span>
@@ -164,7 +164,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/dashboar
             </tbody>
           </table>
         </div>
-        <div className="px-[22px] py-3"><Pagination basePath="/dashboard/reports" sp={sp} {...propPage} label="properties" /></div>
+        <div className="px-4 py-3 sm:px-[22px]"><Pagination basePath="/dashboard/reports" sp={sp} {...propPage} label="properties" /></div>
       </Card>
     </>
   );

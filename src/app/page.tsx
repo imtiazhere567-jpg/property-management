@@ -13,15 +13,15 @@ const steps = [
 export default function Home() {
   return (
     <main className="min-h-screen">
-      <header className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-5">
+      <header className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-5 py-5 sm:px-6">
         <Logo />
-        <span className="rounded-full border border-sand-200 bg-white px-3 py-1 text-xs font-semibold text-espresso-600">Portfolio demo · all data is fictional</span>
+        <span className="rounded-full border border-sand-200 bg-white px-3 py-1 text-xs font-semibold text-espresso-600"><span className="sm:hidden">Demo · fictional data</span><span className="hidden sm:inline">Portfolio demo · all data is fictional</span></span>
       </header>
 
-      <section className="mx-auto grid max-w-[1200px] gap-10 px-6 pt-6 pb-16 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-        <div>
+      <section className="mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-5 pt-6 pb-16 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+        <div className="min-w-0">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-terracotta-500">Property management for US owners</p>
-          <h1 className="font-display text-[44px] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[56px]">
+          <h1 className="font-display text-[38px] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[56px]">
             Rent, agreements and renewals, handled.
           </h1>
           <p className="mt-5 max-w-[560px] text-lg text-espresso-600">
@@ -29,7 +29,7 @@ export default function Home() {
             their phone by WhatsApp, SMS and email. Try both sides below: every button is live.
           </p>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Link href="/login" className={buttonClass("primary", "md", "h-14 w-full justify-start px-5 text-[15px]")}>
               <LayoutDashboard size={20} aria-hidden="true" />
               Log in as the owner
@@ -39,10 +39,10 @@ export default function Home() {
               Open the tenant phone
             </Link>
             <form action={openSplitScreen} className="sm:col-span-2">
-              <button type="submit" className={buttonClass("secondary", "md", "h-14 w-full justify-start px-5 text-[15px]")}>
+              <button type="submit" className={buttonClass("secondary", "md", "h-auto min-h-14 w-full justify-start px-5 py-3 text-left text-[15px] whitespace-normal")}>
                 <MessageCircle size={20} aria-hidden="true" />
-                Split screen: owner dashboard and tenant phone side by side
-                <span className="ml-auto rounded-full bg-terracotta-100 px-2.5 py-0.5 text-xs text-terracotta-700">Best demo</span>
+                <span className="min-w-0 flex-1 whitespace-normal">Split screen: owner dashboard and tenant phone side by side</span>
+                <span className="ml-auto shrink-0 rounded-full bg-terracotta-100 px-2.5 py-0.5 text-xs text-terracotta-700">Best demo</span>
               </button>
             </form>
           </div>

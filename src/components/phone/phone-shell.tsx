@@ -175,9 +175,9 @@ export function PhoneShell({ people, initial, embedded }: { people: Person[]; in
 
   return (
     <div className="min-h-screen bg-sand-100">
-      <div className="mx-auto grid min-h-screen max-w-[1080px] items-center gap-8 px-0 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-14">
+      <div className="mx-auto grid min-h-screen max-w-[1080px] grid-cols-1 items-center gap-8 px-0 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-14">
         {/* Control side: whose phone this is */}
-        <section aria-label="Choose a tenant" className="flex flex-col gap-5 px-4 pt-5 sm:px-0 lg:py-10">
+        <section aria-label="Choose a tenant" className="flex min-w-0 flex-col gap-5 px-4 pt-5 sm:px-0 lg:py-10">
           <div className="flex items-center justify-between gap-3">
             <Link href="/" aria-label="RentFlow home"><Logo size={30} /></Link>
             <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta-700 hover:underline">

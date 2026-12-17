@@ -28,7 +28,7 @@ export async function PropertyDetail({ id, modal = false }: { id: string; modal?
         sub={`${prop.address}, ${prop.city}, ${prop.state}`}
         actions={us.some((u) => u.status === "vacant") ? <ButtonLink href={`/dashboard/agreements/new?unit=${us.find((u) => u.status === "vacant")!.id}`} variant="primary">New agreement</ButtonLink> : undefined}
       />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="kpis grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card><p className="text-[13px] text-espresso-500">Units rented</p><p className="font-display text-[28px] font-extrabold">{rented} <span className="font-sans text-base font-semibold text-espresso-500">of {us.length}</span></p></Card>
         <Card><p className="text-[13px] text-espresso-500">Monthly rent roll</p><p className="font-display text-[28px] font-extrabold">{money(roll)}</p></Card>
         <Card><p className="text-[13px] text-espresso-500">Owed now</p><p className="font-display text-[28px] font-extrabold">{money(owed)}</p></Card>
@@ -51,8 +51,8 @@ export async function PropertyDetail({ id, modal = false }: { id: string; modal?
               <span className="text-[13px] text-espresso-500">{plural(us.filter((u) => (u.floor ?? 0) === f).length, "unit")}</span>
             </div>
           )}
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="m-cards-wrap overflow-x-auto">
+            <table className="m-cards m-flat w-full text-sm">
               <thead>
                 <tr className="text-left text-xs tracking-wide text-espresso-500 uppercase">
                   <th className="px-3 py-2.5 font-semibold">Unit</th>
@@ -70,7 +70,7 @@ export async function PropertyDetail({ id, modal = false }: { id: string; modal?
                       <Link href={`/dashboard/units/${u.id}`} className="font-bold hover:underline">{u.label}</Link>
                       <span className="block text-xs text-espresso-500 capitalize">{u.unitType}{u.sizeSqft ? ` · ${u.sizeSqft.toLocaleString()} sq ft` : ""}</span>
                     </td>
-                    <td className="px-3 py-3">
+                    <td data-label="Tenant" className="px-3 py-3">
                       {u.tenant ? (
                         <span className="flex items-center gap-2.5">
                           <Avatar name={u.tenant.name} color={u.tenant.avatarColor} size={30} />
@@ -80,9 +80,9 @@ export async function PropertyDetail({ id, modal = false }: { id: string; modal?
                         <span className="text-espresso-500">—</span>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-right whitespace-nowrap tabular-nums">{money(u.lease && u.lease.status !== "sent" ? u.lease.monthlyRentCents : u.marketRentCents)}{!u.lease && <span className="block text-xs text-espresso-500">asking</span>}</td>
-                    <td className="px-3 py-3"><UnitStatusBadge status={u.status} /></td>
-                    <td className="px-3 py-3 whitespace-nowrap">
+                    <td data-label="Rent" className="px-3 py-3 text-right whitespace-nowrap tabular-nums">{money(u.lease && u.lease.status !== "sent" ? u.lease.monthlyRentCents : u.marketRentCents)}{!u.lease && <span className="block text-xs text-espresso-500">asking</span>}</td>
+                    <td data-label="Unit status" className="px-3 py-3"><UnitStatusBadge status={u.status} /></td>
+                    <td data-label="Rent status" className="px-3 py-3 whitespace-nowrap">
                       {u.worstStatus ? (
                         <span className="flex flex-col items-start gap-0.5"><RentBadge status={u.worstStatus} />{u.openRent && u.worstStatus !== "paid" && <span className="text-xs text-espresso-500">{money(Math.max(u.openBalance, u.openRent.balance))} · {relativeDue(u.openRent.dueDate, p.today)}</span>}</span>
                       ) : u.status === "agreement_sent" ? (
@@ -91,7 +91,7 @@ export async function PropertyDetail({ id, modal = false }: { id: string; modal?
                         <span className="text-espresso-500">—</span>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-right">
+                    <td className="m-full px-3 py-3 text-right">
                       <ButtonLink href={u.status === "vacant" ? `/dashboard/agreements/new?unit=${u.id}` : `/dashboard/units/${u.id}`} size="sm" variant={u.status === "vacant" ? "primary" : "secondary"}>
                         {u.status === "vacant" ? "New agreement" : "Open"}
                       </ButtonLink>

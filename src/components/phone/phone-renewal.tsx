@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { ArrowLeft, CalendarX2, Check, MessageCircle, RefreshCw } from "lucide-react";
 import type { PhoneData } from "@/lib/server/phone-data";
 import { acceptRenewalAction, declineRenewalAction, discussRenewalAction, giveNoticeAction } from "@/app/phone/actions";
+import { DatePicker } from "@/components/date-picker";
 import { cx } from "@/components/ui";
 import { formatDate, money } from "@/lib/format";
 import { SignaturePad } from "./phone-apps";
@@ -39,7 +40,7 @@ function NoticeForm({ maxDate, minDate, onSubmit, pending, cta }: { maxDate: str
     <div className="flex flex-col gap-3">
       <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
         Move-out date
-        <input type="date" min={minDate} max={maxDate} value={date} onChange={(e) => setDate(e.target.value)} className="h-12 rounded-xl border border-sand-300 bg-white px-3 text-[15px] font-normal" />
+        <DatePicker label="Move-out date" min={minDate} max={maxDate} value={date} onChange={setDate} dark quick={[{ label: "Lease end", date: maxDate }, { label: "Earliest", date: minDate }]} />
         <span className="font-normal text-espresso-500">Your lease ends {formatDate(maxDate)}.</span>
       </label>
       <label className="flex flex-col gap-1.5 text-[13px] font-semibold">

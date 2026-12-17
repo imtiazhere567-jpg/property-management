@@ -98,7 +98,7 @@ export default async function OverviewPage() {
       />
 
       {/* KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="kpis grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon={Wallet} tone="brand" label={`Collected in ${formatMonthShort(p.period)}`} value={money(collected)} href="/dashboard/breakdown/collected">
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-sand-100"><div className="h-full rounded-full bg-terracotta-500" style={{ width: `${Math.min(pct, 100)}%` }} /></div>
           <p className="mt-1.5 text-xs text-espresso-500"><b className="text-espresso-900">{pct}%</b> of {money(expected)} expected</p>

@@ -39,12 +39,12 @@ export default async function TenantsPage({ searchParams }: PageProps<"/dashboar
           { param: "property", label: "Properties", options: p.props.map((x) => ({ value: x.id, label: x.name, description: x.kind })), width: "w-[230px]" },
         ]}
       />
-      <Card className="p-0 sm:p-0">
+      <Card className="m-cards-card p-0 sm:p-0">
         {page.total === 0 ? (
           <div className="p-6"><Empty title="No tenants match">Try a different search or clear the filters.</Empty></div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="m-cards-wrap overflow-x-auto">
+            <table className="m-cards w-full text-sm">
               <thead>
                 <tr className="text-left text-xs tracking-wide text-espresso-500 uppercase">
                   <th className="px-5 py-3 font-semibold">Tenant</th>
@@ -65,12 +65,12 @@ export default async function TenantsPage({ searchParams }: PageProps<"/dashboar
                         <span className="min-w-0"><span className="block truncate font-semibold">{u.tenant!.company ?? u.tenant!.name}</span>{u.tenant!.company && <span className="block truncate text-xs text-espresso-500">{u.tenant!.name}</span>}</span>
                       </Link>
                     </td>
-                    <td className="px-3 py-2.5"><Link href={`/dashboard/units/${u.id}`} className="hover:underline">{u.place}</Link></td>
-                    <td className="px-3 py-2.5 whitespace-nowrap text-espresso-600">{u.tenant!.phone}<span className="block text-xs">{u.tenant!.email}</span></td>
-                    <td className="px-3 py-2.5"><span className="flex gap-1">{u.tenant!.smsOptIn && <Badge tone="blue" dot={false}>SMS</Badge>}{u.tenant!.whatsappOptIn && <Badge tone="green" dot={false}>WhatsApp</Badge>}<Badge tone="amber" dot={false}>Email</Badge></span></td>
-                    <td className="px-3 py-2.5 text-right font-bold tabular-nums">{money(u.openBalance)}</td>
-                    <td className="px-3 py-2.5">{u.lease!.status === "sent" ? <Badge tone="blue">Signing</Badge> : u.worstStatus ? <RentBadge status={u.worstStatus} /> : "—"}</td>
-                    <td className="px-5 py-2.5 text-right"><ButtonLink href={`/phone?as=${u.tenant!.id}`} size="sm">Phone</ButtonLink></td>
+                    <td data-label="Unit" className="px-3 py-2.5"><Link href={`/dashboard/units/${u.id}`} className="hover:underline">{u.place}</Link></td>
+                    <td data-label="Contact" className="px-3 py-2.5 whitespace-nowrap text-espresso-600">{u.tenant!.phone}<span className="block text-xs">{u.tenant!.email}</span></td>
+                    <td data-label="Channels" className="px-3 py-2.5"><span className="flex flex-wrap gap-1">{u.tenant!.smsOptIn && <Badge tone="blue" dot={false}>SMS</Badge>}{u.tenant!.whatsappOptIn && <Badge tone="green" dot={false}>WhatsApp</Badge>}<Badge tone="amber" dot={false}>Email</Badge></span></td>
+                    <td data-label="Owed now" className="px-3 py-2.5 text-right font-bold tabular-nums">{money(u.openBalance)}</td>
+                    <td data-label="Rent" className="px-3 py-2.5">{u.lease!.status === "sent" ? <Badge tone="blue">Signing</Badge> : u.worstStatus ? <RentBadge status={u.worstStatus} /> : "—"}</td>
+                    <td className="m-full px-5 py-2.5 text-right"><ButtonLink href={`/phone?as=${u.tenant!.id}`} size="sm">Phone</ButtonLink></td>
                   </tr>
                 ))}
               </tbody>

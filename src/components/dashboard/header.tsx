@@ -5,11 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   ArrowUpRight, BarChart3, Bell, Building2, ChevronsUpDown, Clock, FileSignature, LayoutDashboard, LogOut, MessageSquare, RotateCcw, ScanSearch, Settings,
-  Smartphone, Users, Wallet,
+  Menu, Smartphone, Users, Wallet, X,
 } from "lucide-react";
 import { advanceClockAction, logout, resetDemoAction } from "@/app/actions";
 import { markNotificationsRead } from "@/app/dashboard/actions";
-import { Avatar, Logo, cx } from "@/components/ui";
+import { Avatar, Logo, LogoMark, cx } from "@/components/ui";
 import { formatDate, formatShortDate, formatTime, formatWeekday } from "@/lib/format";
 
 type NavItem = { href: string; label: string; icon: typeof Wallet; exact?: boolean; count?: "overdue" | "pendingAgreements" };
@@ -34,7 +34,11 @@ export type HeaderNotification = { id: string; subject: string | null; body: str
 type Counts = { overdue: number; pendingAgreements: number };
 type HeaderUser = { name: string; avatarColor: string; company: string | null };
 
-/** The owner app's frame: a sidebar on large screens, a top bar with scrolling tabs on small ones. */
+/**
+ * The owner app's frame. On a computer the menu is a fixed sidebar. On a phone or tablet it becomes a dark top bar
+ * (menu button + page name) and the same sidebar slides in from the left, the pattern used in our other systems.
+ * The menu closes when a page is chosen, on Escape, or when the dimmed page is tapped.
+ */
 export function DashboardChrome({
   user,
   demoDate,
@@ -51,12 +55,75 @@ export function DashboardChrome({
   const pathname = usePathname();
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href));
   const current = ALL.find((t) => isActive(t.href, t.exact));
+  // The menu remembers the page it was opened on, so choosing another page closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const waiting = counts.overdue + counts.pendingAgreements;
+
+  useEffect(() => {
+    if (!open) return;
+    const f = requestAnimationFrame(() => closeBtn.current?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenOn(null);
+        menuBtn.current?.focus();
+      }
+    };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      cancelAnimationFrame(f);
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  const close = () => {
+    setOpenOn(null);
+    menuBtn.current?.focus();
+  };
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
-      {/* Sidebar */}
-      <div className="hidden lg:block lg:bg-espresso-900">
-      <aside className="flex flex-col overflow-y-auto text-white lg:sticky lg:top-0 lg:h-screen">
+      {/* Phone / tablet top bar */}
+      <header className="sticky top-0 z-30 flex h-[calc(58px+env(safe-area-inset-top))] items-center gap-1.5 bg-espresso-900 pt-[env(safe-area-inset-top)] pr-3 pl-1.5 text-white lg:hidden">
+        <button
+          ref={menuBtn}
+          type="button"
+          onClick={() => setOpenOn(pathname)}
+          aria-expanded={open}
+          aria-controls="owner-nav"
+          className="relative grid size-11 shrink-0 place-items-center rounded-xl text-white/80 hover:bg-white/10 hover:text-white"
+        >
+          <Menu size={24} aria-hidden="true" />
+          <span className="sr-only">Open menu{waiting ? `, ${waiting} need attention` : ""}</span>
+          {waiting > 0 && <span aria-hidden="true" className="absolute top-1 right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-st-red px-1 text-[10.5px] font-bold ring-2 ring-espresso-900">{waiting > 99 ? "99+" : waiting}</span>}
+        </button>
+        <Link href="/dashboard" aria-label="RentFlow overview" className="grid size-9 shrink-0 place-items-center"><LogoMark size={30} /></Link>
+        <div className="ml-1 min-w-0 flex-1 leading-tight">
+          <p className="truncate font-display text-[15px] font-extrabold">{current?.label ?? "RentFlow"}</p>
+          <p className="truncate text-[11.5px] text-white/55">{user.company ?? "RentFlow"}</p>
+        </div>
+        <DemoClock demoDate={demoDate} variant="chip" />
+        <NotificationBell notifications={notifications} dark />
+      </header>
+
+      {open && <div aria-hidden="true" onClick={close} className="fixed inset-0 z-40 bg-espresso-900/60 backdrop-blur-[2px] lg:hidden" />}
+
+      {/* Sidebar: fixed on a computer, slides in on a phone */}
+      <div
+        id="owner-nav"
+        className={cx(
+          "fixed inset-y-0 left-0 z-50 h-dvh w-[min(86vw,300px)] bg-espresso-900 duration-200 ease-out motion-reduce:transition-none lg:visible lg:static lg:z-auto lg:h-auto lg:w-auto lg:translate-x-0 lg:shadow-none lg:transition-none",
+          open ? "visible translate-x-0 shadow-2xl transition-[translate]" : "invisible -translate-x-full transition-[translate,visibility]",
+        )}
+      >
+      <aside aria-label="Menu" className="relative flex h-full flex-col overflow-y-auto pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white lg:sticky lg:top-0 lg:h-screen lg:p-0">
+        <button ref={closeBtn} type="button" onClick={close} aria-label="Close menu" className="absolute top-[calc(14px+env(safe-area-inset-top))] right-2.5 grid size-10 place-items-center rounded-xl text-white/70 hover:bg-white/10 hover:text-white lg:hidden">
+          <X size={20} />
+        </button>
         <Link href="/dashboard" aria-label="RentFlow overview" className="px-6 pt-6 pb-5">
           <Logo dark size={32} />
         </Link>
@@ -90,33 +157,19 @@ export function DashboardChrome({
       </div>
 
       <div className="min-w-0">
-        {/* Top bar */}
-        <header className="sticky top-0 z-20 border-b border-sand-200 bg-sand-50/90 backdrop-blur">
-          <div className="flex h-16 items-center gap-3 px-4 sm:px-7">
-            <Link href="/dashboard" aria-label="RentFlow overview" className="lg:hidden"><Logo size={30} /></Link>
-            <div className="hidden min-w-0 lg:block">
+        {/* Computer top bar */}
+        <header className="sticky top-0 z-20 hidden border-b border-sand-200 bg-sand-50/90 backdrop-blur lg:block">
+          <div className="flex h-16 items-center gap-3 px-7">
+            <div className="min-w-0">
               <p className="truncate font-display text-[15px] font-extrabold">{current?.label ?? "Dashboard"}</p>
               <p className="truncate text-xs text-espresso-500">{user.company} · {formatWeekday(demoDate)}, {formatDate(demoDate)}</p>
             </div>
             <div className="ml-auto flex items-center gap-2">
-              <div className="lg:hidden"><DemoClock demoDate={demoDate} variant="bar" /></div>
               <NotificationBell notifications={notifications} />
-              <div className="lg:hidden"><UserMenu user={user} variant="bar" /></div>
             </div>
           </div>
-          <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-3 pb-2.5 [scrollbar-width:none] lg:hidden">
-            {ALL.map((t) => {
-              const active = isActive(t.href, t.exact);
-              return (
-                <Link key={t.href} href={t.href} prefetch={true} aria-current={active ? "page" : undefined} className={cx("flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold", active ? "bg-espresso-900 text-white" : "text-espresso-600 hover:bg-sand-100")}>
-                  <t.icon size={15} aria-hidden="true" />
-                  <PendingLabel label={t.label} />
-                </Link>
-              );
-            })}
-          </nav>
         </header>
-        <main className="mx-auto flex max-w-[1360px] flex-col gap-5 px-4 pt-6 pb-16 sm:px-7">{children}</main>
+        <main className="mx-auto flex max-w-[1360px] flex-col gap-4 px-4 pt-5 pb-16 sm:gap-5 sm:px-7 sm:pt-6">{children}</main>
       </div>
     </div>
   );
@@ -152,7 +205,7 @@ function PendingLabel({ label }: { label: string }) {
   );
 }
 
-function DemoClock({ demoDate, variant }: { demoDate: string; variant: "card" | "bar" }) {
+function DemoClock({ demoDate, variant }: { demoDate: string; variant: "card" | "chip" }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const advance = (days: number) =>
@@ -161,13 +214,16 @@ function DemoClock({ demoDate, variant }: { demoDate: string; variant: "card" | 
       router.refresh();
     });
   const btn = "h-8 rounded-lg px-2.5 text-xs font-bold disabled:opacity-50";
-  if (variant === "bar") {
+  if (variant === "chip") {
+    // Phone top bar: the demo date, tap to move it on by a day (+1 week lives in the menu).
     return (
-      <div role="group" aria-label="Demo clock" className="flex h-10 items-center gap-1 rounded-xl border border-sand-200 bg-white pr-1 pl-2.5 text-espresso-600">
-        <Clock size={15} aria-hidden="true" />
-        <b className={cx("mr-1 text-sm text-espresso-900 tabular-nums", pending && "opacity-50")}>{formatShortDate(demoDate)}</b>
-        <button type="button" disabled={pending} onClick={() => advance(1)} className={cx(btn, "border border-sand-200 bg-sand-100")}>+1 day</button>
-      </div>
+      <button type="button" disabled={pending} onClick={() => advance(1)} aria-label={`Demo date ${formatDate(demoDate)}. Move forward one day`} className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-white/10 px-2.5 text-white hover:bg-white/15 disabled:opacity-60">
+        <Clock size={14} aria-hidden="true" className="text-terracotta-300" />
+        <span className="text-left leading-none">
+          <b className="block text-[12.5px] tabular-nums">{formatShortDate(demoDate)}</b>
+          <span className="block text-[10.5px] font-bold text-terracotta-300">{pending ? "…" : "+1 day"}</span>
+        </span>
+      </button>
     );
   }
   return (
@@ -199,7 +255,7 @@ function useOutsideClose(open: boolean, close: () => void) {
   return ref;
 }
 
-function NotificationBell({ notifications }: { notifications: HeaderNotification[] }) {
+function NotificationBell({ notifications, dark = false }: { notifications: HeaderNotification[]; dark?: boolean }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const unread = notifications.filter((n) => !n.readAt).length;
@@ -219,13 +275,13 @@ function NotificationBell({ notifications }: { notifications: HeaderNotification
         onClick={toggle}
         aria-expanded={open}
         aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
-        className="relative grid size-10 place-items-center rounded-xl border border-sand-200 bg-white text-espresso-600 hover:bg-sand-100"
+        className={cx("relative grid size-10 shrink-0 place-items-center rounded-xl", dark ? "text-white/80 hover:bg-white/10 hover:text-white" : "border border-sand-200 bg-white text-espresso-600 hover:bg-sand-100")}
       >
         <Bell size={18} aria-hidden="true" />
-        {unread > 0 && <span className="absolute -top-1 -right-1 rounded-full border-2 border-sand-50 bg-st-red px-1.5 text-[10px] leading-4 font-bold text-white">{unread}</span>}
+        {unread > 0 && <span className={`absolute -top-1 -right-1 rounded-full border-2 bg-st-red ${dark ? "border-espresso-900" : "border-sand-50"} px-1.5 text-[10px] leading-4 font-bold text-white`}>{unread}</span>}
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-[min(380px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-[var(--shadow-pop)]">
+        <div className="absolute -right-1 mt-2 w-[min(380px,calc(100vw-24px))] text-espresso-900 overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-[var(--shadow-pop)]">
           <div className="border-b border-sand-200 px-4 py-3 font-display font-bold">Notifications</div>
           <ul className="max-h-[420px] overflow-y-auto">
             {notifications.length === 0 && <li className="px-4 py-6 text-center text-sm text-espresso-500">Nothing yet.</li>}

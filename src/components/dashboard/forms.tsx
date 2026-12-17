@@ -8,6 +8,7 @@ import { createAgreementAction, createPropertyAction, logPaymentAction, updatePr
 import { Field, buttonClass, cx, inputClass } from "@/components/ui";
 import { addDays, addMonths, money } from "@/lib/format";
 import { samplePhoto, type RoomSlot } from "@/lib/condition";
+import { DatePicker } from "@/components/date-picker";
 import { RoomPhotoGrid, type RoomPhoto } from "@/components/condition/room-photos";
 
 function Notice({ state }: { state: ActionResult | null }) {
@@ -84,11 +85,15 @@ export function NewAgreementForm({ unitId, slots, rentCents, commercial, default
         <Field label="Rent due on day" htmlFor="dueDay">
           <Select id="dueDay" name="dueDay" defaultValue="1" options={Array.from({ length: 28 }, (_, i) => ({ value: String(i + 1), label: ordinal(i + 1), description: i === 0 ? "most common" : undefined }))} />
         </Field>
-        <Field label="Start date" htmlFor="startDate"><input id="startDate" name="startDate" type="date" required value={start} onChange={(e) => setStart(e.target.value)} className={inputClass} /></Field>
+        <Field label="Start date" htmlFor="startDate">
+          <DatePicker id="startDate" name="startDate" label="Start date" value={start} onChange={setStart} quick={[{ label: "1st of next month", date: defaultStart }, { label: "Month after", date: addMonths(defaultStart, 1) }, { label: "15th", date: `${defaultStart.slice(0, 8)}15` }]} />
+        </Field>
         <Field label="Length" htmlFor="months">
           <Select id="months" value={String(months)} onChange={(v) => setMonths(Number(v))} options={[6, 12, 24, 36, 60].map((m) => ({ value: String(m), label: `${m} months`, description: m === 12 ? "residential" : m === 36 ? "commercial" : undefined }))} />
         </Field>
-        <Field label="End date" htmlFor="endDate"><input id="endDate" name="endDate" type="date" readOnly value={end} className={cx(inputClass, "bg-sand-50")} /></Field>
+        <Field label="End date" htmlFor="endDate" help="Worked out from the start date and length">
+          <DatePicker id="endDate" name="endDate" label="End date" value={end} readOnly />
+        </Field>
       </fieldset>
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-xs font-bold tracking-wide text-espresso-500 uppercase">Move-in condition photos</legend>

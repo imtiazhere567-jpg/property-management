@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MobileChoice } from "@/components/mobile-choice";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { RemindButton } from "@/components/dashboard/action-buttons";
 import { ListToolbar } from "@/components/list-toolbar";
@@ -68,14 +69,19 @@ export default async function RentPage({ searchParams }: PageProps<"/dashboard/r
           </div>
         }
       />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="kpis grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Box href={box("expected")} label="Rent due" value={money(due)} sub={`${rows.length} tenants`} />
         <Box href={box("collected")} label="Collected" value={money(collected)} sub={`${due ? Math.round((collected / due) * 100) : 0}% of rent due`} />
         <Box href={box("owed")} label="Still owed" value={money(owed)} sub="incl. unpaid late fees" red={owed > 0} />
         <Box href={box("late-fees")} label="Late fees charged" value={money(fees)} sub="by each property's rule" />
       </div>
 
-      <div className="flex flex-wrap gap-2" role="navigation" aria-label="Filter by status">
+      <MobileChoice
+        label="Filter by status"
+        current={qs({ status: filter })}
+        choices={FILTERS.map((f) => ({ href: qs({ status: f }), label: f === "all" ? "All statuses" : STATUS_LABEL[f], count: f === "all" ? searched.length : count(f) }))}
+      />
+      <div className="hidden flex-wrap gap-2 sm:flex" role="navigation" aria-label="Filter by status">
         {FILTERS.map((f) => (
           <Link key={f} href={qs({ status: f })} aria-current={filter === f ? "page" : undefined} className={cx("flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold", filter === f ? "border-espresso-900 bg-espresso-900 text-white" : "border-sand-200 bg-white hover:bg-sand-100")}>
             {f === "all" ? "All" : STATUS_LABEL[f]}
@@ -92,12 +98,12 @@ export default async function RentPage({ searchParams }: PageProps<"/dashboard/r
         ]}
       />
 
-      <Card className="p-0 sm:p-0">
+      <Card className="m-cards-card p-0 sm:p-0">
         {page.total === 0 ? (
           <div className="p-6"><Empty title="Nothing here">{rows.length === 0 ? `No rent charges exist for ${formatMonth(period)} yet. Charges are created 10 days before each due date.` : "No tenants have this status this month."}</Empty></div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="m-cards-wrap overflow-x-auto">
+            <table className="m-cards w-full text-sm">
               <thead>
                 <tr className="text-left text-xs tracking-wide text-espresso-500 uppercase">
                   <th className="px-5 py-3 font-semibold">Tenant</th>
@@ -118,13 +124,13 @@ export default async function RentPage({ searchParams }: PageProps<"/dashboard/r
                         <span className="min-w-0"><span className="block truncate font-semibold">{u.tenant?.company ?? u.tenant?.name}</span><span className="block truncate text-xs text-espresso-500">{u.place}</span></span>
                       </Link>
                     </td>
-                    <td className="px-3 py-3 whitespace-nowrap">{formatDate(c.dueDate)}<span className="block text-xs text-espresso-500">{c.invoiceNo}{c.balance > 0 ? ` · ${relativeDue(c.dueDate, p.today)}` : ""}</span></td>
-                    <td className="px-3 py-3 text-right tabular-nums">{money(c.amountCents)}{feeTotal > 0 && <span className="block text-xs text-st-red">+{money(feeTotal)} late fee</span>}</td>
-                    <td className="px-3 py-3 text-right tabular-nums">{money(c.paidCents)}</td>
-                    <td className="px-3 py-3 text-right font-bold tabular-nums">{money(c.balance + feeOwed)}</td>
-                    <td className="px-3 py-3"><RentBadge status={c.status} /></td>
-                    <td className="px-5 py-3">
-                      <div className="flex justify-end gap-2">
+                    <td data-label="Due" className="px-3 py-3 whitespace-nowrap">{formatDate(c.dueDate)}<span className="block text-xs text-espresso-500">{c.invoiceNo}{c.balance > 0 ? ` · ${relativeDue(c.dueDate, p.today)}` : ""}</span></td>
+                    <td data-label="Rent" className="px-3 py-3 text-right tabular-nums">{money(c.amountCents)}{feeTotal > 0 && <span className="block text-xs text-st-red">+{money(feeTotal)} late fee</span>}</td>
+                    <td data-label="Paid" className="px-3 py-3 text-right tabular-nums">{money(c.paidCents)}</td>
+                    <td data-label="Owed" className="px-3 py-3 text-right font-bold tabular-nums">{money(c.balance + feeOwed)}</td>
+                    <td data-label="Status" className="px-3 py-3"><RentBadge status={c.status} /></td>
+                    <td className="m-full px-5 py-3 empty:hidden">
+                      <div className="flex justify-end gap-2 empty:hidden">
                         {c.balance > 0 && <RemindButton chargeId={c.id} />}
                         {c.balance + feeOwed > 0 && <ButtonLink href={`/dashboard/units/${u.id}`} size="sm">Log payment</ButtonLink>}
                       </div>
